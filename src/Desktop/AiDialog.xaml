@@ -1,0 +1,202 @@
+<Window x:Class="DK.Vm.Desktop.AiDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AI 연동" Width="792" Height="616" MinWidth="624" MinHeight="466"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="ko-KR"
+        UseLayoutRounding="True" Loaded="DialogLoaded" Closing="DialogClosing">
+    <Window.Resources>
+        <Style x:Key="PreviewText" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Padding" Value="8,6"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="18,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,12">
+            <TextBlock x:Name="SavedAccess" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            <TextBlock x:Name="Subject" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+
+        <TabControl x:Name="Pages" Grid.Row="1" HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch" SelectionChanged="PageChanged">
+            <TabItem x:Name="PermissionPage" Header="VM 접근 권한">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,12">
+                        <TextBlock Text="CLI와 MCP에서 이 가상 머신에 허용할 작업을 선택하세요. 기본값은 차단입니다." Style="{StaticResource Hint}"/>
+                        <CheckBox x:Name="Read" Content="목록과 상태 조회 허용(_R)" Checked="AccessChanged" Unchecked="AccessChanged"/>
+                        <TextBlock Margin="24,2,0,8" TextWrapping="Wrap"
+                                   Text="인증이 필요한 상태는 사용자가 마지막으로 연결 검사한 결과와 저장 시각을 표시합니다."/>
+                        <Grid Margin="24,2,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="165"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <CheckBox x:Name="CaptureAccess" Content="화면 캡처" Checked="AccessChanged" Unchecked="AccessChanged"/>
+                            <TextBlock x:Name="CaptureNote" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="LogAccess" Grid.Row="1" Content="작업 로그 회수" Checked="AccessChanged" Unchecked="AccessChanged"/>
+                            <TextBlock x:Name="LogNote" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="DeployAccess" Grid.Row="2" Content="산출물 배포" Checked="AccessChanged" Unchecked="AccessChanged"/>
+                            <TextBlock x:Name="DeployNote" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="LaunchAccess" Grid.Row="3" Content="게스트 앱 실행" Checked="AccessChanged" Unchecked="AccessChanged"/>
+                            <TextBlock x:Name="LaunchNote" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="InspectAccess" Grid.Row="4" Content="앱 UI 요소 조회" Checked="AccessChanged" Unchecked="AccessChanged"/>
+                            <TextBlock x:Name="InspectNote" Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="InputAccess" Grid.Row="5" Content="앱 UI 조작" Checked="AccessChanged" Unchecked="AccessChanged"/>
+                            <TextBlock x:Name="InputNote" Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Text="선택한 범위의 MCP 도구" FontWeight="SemiBold" Margin="0,8,0,4"/>
+                        <TextBlock x:Name="EligibleTools" TextWrapping="Wrap"/>
+                        <TextBlock Text="실제 사용 범위는 저장한 VM 권한과 Codex에 등록한 도구 목록을 모두 따릅니다." Style="{StaticResource Hint}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="SaveAccess" Content="권한 저장(_S)" Click="SaveAccessClick" Style="{StaticResource FormButton}"/>
+                            <Button Content="저장된 값으로 되돌리기" Click="ResetAccess" Style="{StaticResource FormButton}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="ConfigPage" Header="Codex 설정">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="14,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel>
+                            <TextBlock Text="설정 범위" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="Scope" Width="164" SelectedIndex="0" SelectionChanged="ConfigChanged" AutomationProperties.Name="설정 범위">
+                                <ComboBoxItem Content="Windows 사용자"/>
+                                <ComboBoxItem x:Name="ProjectScope" Content="신뢰한 프로젝트"/>
+                            </ComboBox>
+                            <TextBlock Text="작업" VerticalAlignment="Center" Margin="18,0,10,0"/>
+                            <ComboBox x:Name="ActionChoice" SelectedIndex="0" SelectionChanged="ConfigChanged" AutomationProperties.Name="설정 작업">
+                                <ComboBoxItem Content="MCP 등록 또는 갱신"/>
+                                <ComboBoxItem Content="MCP 등록 해제"/>
+                                <ComboBoxItem Content="백업에서 복원"/>
+                            </ComboBox>
+                        </DockPanel>
+                        <StackPanel x:Name="ProjectFields" Grid.Row="1" Visibility="Collapsed" Margin="0,6,0,0">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Left" Content="폴더 선택…" Click="SelectFolder" Style="{StaticResource FormButton}"/>
+                                <TextBox x:Name="ProjectFolder" IsReadOnly="True" AutomationProperties.Name="프로젝트 루트" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <CheckBox x:Name="Trusted" Content="Codex에서 신뢰한 프로젝트이며 이 폴더에 설정할 수 있습니다." Checked="ConfigChanged" Unchecked="ConfigChanged"/>
+                        </StackPanel>
+                        <DockPanel x:Name="ToolFields" Grid.Row="2" Margin="0,8,0,0">
+                            <TextBlock Text="서버 도구" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="Preset" SelectedIndex="0" SelectionChanged="ConfigChanged" AutomationProperties.Name="서버에 등록할 MCP 도구">
+                                <ComboBoxItem Content="목록과 상태만 (첫 연결 권장)"/>
+                                <ComboBoxItem Content="모든 VM에 저장된 허용 도구 반영"/>
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Grid.Row="3" x:Name="Target" TextWrapping="Wrap" Margin="0,8,0,4"/>
+                        <DockPanel Grid.Row="4" Margin="0,4,0,4">
+                            <TextBlock x:Name="Registration" DockPanel.Dock="Right" FontWeight="SemiBold"/>
+                            <TextBlock Text="변경 미리보기" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <TextBox Grid.Row="5" x:Name="Changes" Style="{StaticResource PreviewText}" MinHeight="86"
+                                 FontFamily="Consolas, Malgun Gothic" AutomationProperties.Name="설정 변경 미리보기"/>
+                        <TextBlock x:Name="Reason" Grid.Row="6" TextWrapping="Wrap" Margin="0,6" AutomationProperties.LiveSetting="Polite"/>
+                        <WrapPanel Grid.Row="7">
+                            <Button Content="미리보기 갱신(_R)" Click="PreviewClick" Style="{StaticResource FormButton}"/>
+                            <Button x:Name="Apply" Content="설정 적용…" Click="ApplyClick" IsEnabled="False" Style="{StaticResource FormButton}"/>
+                        </WrapPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="CheckPage" Header="연결 검사">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,12">
+                        <TextBlock Text="로컬 SDK로 MCP 서버와 통신합니다. 실행 중인 Windows Codex에는 연결하지 않습니다." Style="{StaticResource Hint}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="212"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="설정 파일 등록" Margin="0,5"/>
+                                <TextBlock Text="로컬 MCP 서버 시작" Margin="0,5"/>
+                                <TextBlock Text="로컬 SDK 연결" Margin="0,5"/>
+                                <TextBlock Text="로컬 도구 목록 확인" Margin="0,5"/>
+                                <TextBlock Text="로컬 vm_list 호출" Margin="0,5"/>
+                                <TextBlock Text="Windows Codex 연결" Margin="0,5"/>
+                                <TextBlock Text="Windows Codex 도구 호출" Margin="0,5"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock x:Name="ConfigState" Margin="0,5" Text="미확인"/>
+                                <TextBlock x:Name="ServerState" Margin="0,5" Text="미확인"/>
+                                <TextBlock x:Name="ClientState" Margin="0,5" Text="미확인"/>
+                                <TextBlock x:Name="ToolsState" Margin="0,5" Text="미확인"/>
+                                <TextBlock x:Name="CallState" Margin="0,5" Text="미확인"/>
+                                <TextBlock Text="미검증" Margin="0,5"/>
+                                <TextBlock Text="미검증" Margin="0,5"/>
+                            </StackPanel>
+                        </Grid>
+                        <DockPanel Margin="0,12,0,4">
+                            <Button x:Name="Probe" Content="로컬 연결 검사(_T)" Click="ProbeClick" Style="{StaticResource FormButton}"/>
+                            <ProgressBar x:Name="Progress" IsIndeterminate="True" Visibility="Collapsed" Height="5" Margin="10,0,0,0"
+                                         AutomationProperties.Name="로컬 연결을 검사하는 중"/>
+                        </DockPanel>
+                        <TextBlock x:Name="ProbeResult" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="HandoffPage" Header="CLI 및 인계">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="14,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="PowerShell 명령 예시" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="Commands" Grid.Row="1" MinHeight="56" MaxHeight="112" Style="{StaticResource PreviewText}"
+                                 FontFamily="Consolas, Malgun Gothic" AutomationProperties.Name="CLI 명령 예시"/>
+                        <Button x:Name="CopyCommands" Grid.Row="2" Content="명령 복사" Click="CopyClick" HorizontalAlignment="Left" Style="{StaticResource FormButton}"/>
+                        <TextBlock Grid.Row="3" Text="Codex 인계 지시문 · AGENTS.md 추가 내용 미리보기" FontWeight="SemiBold" Margin="0,10,0,6"/>
+                        <TextBox x:Name="Instructions" Grid.Row="4" Style="{StaticResource PreviewText}" MinHeight="124"
+                                 AutomationProperties.Name="인계 지시문 미리보기"/>
+                        <WrapPanel Grid.Row="5">
+                            <Button x:Name="CopyInstructions" Content="지시문 복사" Click="CopyClick" Style="{StaticResource FormButton}"/>
+                            <Button x:Name="Export" Content="Markdown 내보내기…" Click="ExportClick" Style="{StaticResource FormButton}"/>
+                        </WrapPanel>
+                        <Expander Grid.Row="6" Header="기타 MCP 클라이언트 · 연결 미검증" Margin="0,6,0,0">
+                            <TextBlock x:Name="OtherClients" TextWrapping="Wrap" Margin="8,6"/>
+                        </Expander>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="2" Margin="0,10,0,0">
+            <Button DockPanel.Dock="Right" IsCancel="True" Content="닫기" Padding="12,5" MinWidth="84" Margin="10,0,0,0"/>
+            <TextBlock x:Name="Feedback" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+    </Grid>
+</Window>

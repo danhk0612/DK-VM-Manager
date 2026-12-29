@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Core/Core.csproj" />
+    <Compile Include="../../src/Cli/Program.cs" Link="Cli/Program.cs" />
+    <Compile Include="../../src/Cli/Protocol.cs" Link="Cli/Protocol.cs" />
+    <PackageReference Include="ModelContextProtocol.Core" Version="[2.5.0]" />
+  </ItemGroup>
+</Project>

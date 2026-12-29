@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DK.Vm.Core</AssemblyName>
+    <RootNamespace>DK.Vm</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="GuestUi.ps1" LogicalName="GuestUi.ps1" />
+    <EmbeddedResource Include="Guest.ps1" LogicalName="Guest.ps1" />
+    <EmbeddedResource Include="GuestCleanup.ps1" LogicalName="GuestCleanup.ps1" />
+    <EmbeddedResource Include="Bridge.ps1" LogicalName="Bridge.ps1" />
+  </ItemGroup>
+</Project>

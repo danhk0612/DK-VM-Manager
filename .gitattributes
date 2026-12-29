@@ -1,0 +1,9 @@
+# Preserve embedded PowerShell resources, package locks and vendor notices byte for byte.
+* -text
+packages.lock.json whitespace=cr-at-eol
+*.cs text eol=lf
+*.xaml text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf

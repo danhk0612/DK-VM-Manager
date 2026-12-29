@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>DK-VM-LayoutProbe</AssemblyName>
+    <RootNamespace>DK.Vm.Desktop</RootNamespace>
+    <StartupObject>DK.Vm.Desktop.LayoutProgram</StartupObject>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <ApplicationManifest>../../src/Desktop/app.manifest</ApplicationManifest>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Use the real window markup, styles, code-behind and mock models. The normal
+         startup code, PowerShell resources and the CLI are not part of this build. -->
+    <ApplicationDefinition Include="../../src/Desktop/App.xaml" Link="App.xaml" />
+    <Page Include="../../src/Desktop/*.xaml" Exclude="../../src/Desktop/App.xaml" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../src/Desktop/*.cs" Exclude="../../src/Desktop/App.xaml.cs" Link="Desktop/%(Filename)%(Extension)" />
+    <Compile Include="../../src/Core/*.cs" Link="Core/%(Filename)%(Extension)" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>

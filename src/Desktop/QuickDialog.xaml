@@ -1,0 +1,43 @@
+<Window x:Class="DK.Vm.Desktop.QuickDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="빠른 실행" Width="640" Height="496" MinWidth="488" MinHeight="482"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="ko-KR"
+        AllowDrop="True" DragOver="FileDragOver" Drop="FileDropped" UseLayoutRounding="True">
+    <DockPanel Margin="18,15">
+        <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="Run" Content="전송 후 실행(_R)" Style="{StaticResource FormButton}"
+                    IsEnabled="False" Click="RunClick"/>
+            <Button Content="취소" IsCancel="True" Style="{StaticResource FormButton}"/>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Feedback" TextWrapping="Wrap" Margin="0,8,0,0"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock x:Name="Subject" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
+                <TextBlock Text="프로젝트를 등록하지 않고 선택한 프로그램을 이 가상 머신에서 실행합니다."
+                           Style="{StaticResource Hint}"/>
+                <Border BorderThickness="1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" Padding="14,10">
+                    <StackPanel>
+                        <TextBlock Text="EXE, ZIP 또는 빌드 폴더 하나를 여기에 놓으세요." TextWrapping="Wrap"/>
+                        <WrapPanel Margin="0,6,0,0">
+                            <Button x:Name="PickFile" Content="파일 선택(_F)..." Click="SelectFile" Style="{StaticResource FormButton}"/>
+                            <Button x:Name="PickFolder" Content="폴더 선택(_D)..." Click="SelectFolder" Style="{StaticResource FormButton}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="전송 대상" FontWeight="SemiBold" Margin="0,12,0,3"/>
+                <TextBlock x:Name="SourceName" Text="선택한 항목이 없습니다." TextWrapping="Wrap"/>
+                <TextBlock x:Name="Scope" Text="EXE는 파일 하나만 전송합니다. DLL이나 설정 파일이 필요하면 빌드 폴더나 ZIP을 선택하세요."
+                           Style="{StaticResource Hint}"/>
+                <ProgressBar x:Name="Checking" Height="4" IsIndeterminate="True" Visibility="Collapsed"
+                             AutomationProperties.Name="프로그램 확인 중"/>
+                <Label Content="실행 파일(_A)" Target="{Binding ElementName=Apps}" Padding="0,4"/>
+                <ComboBox x:Name="Apps" IsEnabled="False" SelectionChanged="AppChanged"
+                          ToolTipService.ShowOnDisabled="True" MaxDropDownHeight="215"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

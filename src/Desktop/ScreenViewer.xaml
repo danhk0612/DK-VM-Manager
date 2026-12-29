@@ -1,0 +1,59 @@
+<Window x:Class="DK.Vm.Desktop.ScreenViewer"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="화면 미리보기" Width="980" Height="620" MinWidth="572" MinHeight="334"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="ko-KR"
+        UseLayoutRounding="True" PreviewKeyDown="ViewerKeyDown" Closing="ViewerClosing">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="12,6,6,6" VerticalAlignment="Center">
+            <Button x:Name="Refresh" Content="새로 고침" ToolTip="게스트 화면 다시 가져오기 (F5)"
+                    Style="{StaticResource FormButton}" Click="RefreshClick"/>
+            <ComboBox x:Name="Interval" SelectedIndex="0" Width="148" Margin="0,4,10,4"
+                      SelectionChanged="IntervalChanged" AutomationProperties.Name="자동 갱신 간격"
+                      ToolTip="이 창이 활성화된 동안만 갱신합니다. 미리보기는 작업 기록에 저장하지 않습니다.">
+                <ComboBoxItem Content="자동 갱신 끔"/>
+                <ComboBoxItem Content="5초마다"/>
+                <ComboBoxItem Content="10초마다"/>
+                <ComboBoxItem Content="30초마다"/>
+            </ComboBox>
+            <ComboBox x:Name="Zoom" SelectedIndex="0" Width="130" Margin="0,4,10,4"
+                      SelectionChanged="ZoomChanged" AutomationProperties.Name="화면 배율">
+                <ComboBoxItem Content="창에 맞춤"/>
+                <ComboBoxItem Content="50%"/>
+                <ComboBoxItem Content="100%"/>
+                <ComboBoxItem Content="150%"/>
+                <ComboBoxItem Content="200%"/>
+            </ComboBox>
+            <CheckBox x:Name="Compare" Content="비교" Margin="0,4,10,4" VerticalAlignment="Center"
+                      Checked="CompareChanged" Unchecked="CompareChanged" IsEnabled="False"
+                      ToolTip="현재 화면을 고정한 뒤 새로 가져온 화면과 나란히 표시합니다."/>
+            <Button x:Name="Save" Content="PNG 저장..." Style="{StaticResource FormButton}" IsEnabled="False"
+                    ToolTip="현재 화면을 PNG 파일로 저장" Click="SaveClick"/>
+            <Button x:Name="Expand" Content="전체 화면" ToolTip="전체 화면 전환 (F11)"
+                    Style="{StaticResource FormButton}" Click="ExpandClick"/>
+            <Button x:Name="Done" Content="닫기" Style="{StaticResource FormButton}" Click="CloseClick"/>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Feedback" TextWrapping="Wrap" Margin="14,7"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <Grid Margin="12,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="BeforeColumn" Width="0"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <DockPanel x:Name="BeforePane" Visibility="Collapsed" Margin="0,0,6,0">
+                <TextBlock DockPanel.Dock="Top" x:Name="BeforeTitle" Margin="0,0,0,6" FontWeight="SemiBold"/>
+                <ScrollViewer x:Name="BeforeScroll" HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Disabled" ScrollChanged="Synchronize">
+                    <Image x:Name="BeforeImage" Stretch="Uniform" AutomationProperties.Name="고정한 화면"/>
+                </ScrollViewer>
+            </DockPanel>
+            <DockPanel Grid.Column="1">
+                <TextBlock DockPanel.Dock="Top" x:Name="CurrentTitle" Margin="0,0,0,6" FontWeight="SemiBold"/>
+                <ScrollViewer x:Name="CurrentScroll" HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Disabled" ScrollChanged="Synchronize">
+                    <Image x:Name="CurrentImage" Stretch="Uniform" AutomationProperties.Name="현재 게스트 화면"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>
